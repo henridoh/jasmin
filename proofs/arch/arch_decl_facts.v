@@ -65,4 +65,16 @@ Proof.
   by case: check_safe => //= _; rewrite extend_filter_tuple.
 Qed.
 
+Lemma list_ltuple_extend ws tout (t : sem_ltuple tout) :
+  list_ltuple (extend_tuple ws t)
+  = map2 zeroext_val (map atype_of_ltype (map (extend_size ws) tout)) (list_ltuple t).
+Proof.
+  elim: tout t => // t1 tout hrec t.
+  case: tout hrec t => [ | t2 tout] hrec t.
+  + by case: t1 t => //= ws1 w; case: (ws1 <= ws)%CMP => //=; rewrite zero_extend_u.
+  case: t => x ts.
+  rewrite extend_tuple_cons !list_ltuple_cons hrec; congr cons.
+  by case: t1 x => //= ws1 w; case: (ws1 <= ws)%CMP => //=; rewrite zero_extend_u.
+Qed.
+
 End DECL.

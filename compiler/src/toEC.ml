@@ -1473,7 +1473,7 @@ let ty_lval = function
   | Lasub (_,ws, len, _, _) -> Arr(ws, len)
 
 module type EcExpression = sig
-  val ec_cast: Env.t -> ty * ty -> ec_expr -> ec_expr
+  val ec_array_cast: Env.t -> ty * ty -> ec_expr -> ec_expr
   val toec_cast: Env.t -> ty * expr -> ec_expr
   val toec_expr: Env.t -> expr -> ec_expr
 end
@@ -1493,7 +1493,7 @@ module EcExpression(EA: EcArray): EcExpression = struct
 
   (* The word truncations are explicit in the program (pass toec_cast); only
      the array casts remain, as their encoding depends on the array model. *)
-  let ec_cast env (ty, ety) e =
+  let ec_array_cast env (ty, ety) e =
       if ety = ty then e
       else
           match ty with
@@ -1581,7 +1581,7 @@ module EcExpression(EA: EcArray): EcExpression = struct
               toec_cast env (ty, ef)
           )
 
-  and toec_cast env (ty, e) = ec_cast env (ty, ty_expr e) (toec_expr env e)
+  and toec_cast env (ty, e) = ec_array_cast env (ty, ty_expr e) (toec_expr env e)
 end
 
 module type EcLeakage = sig
@@ -1916,7 +1916,7 @@ struct
   let toec_ty = toec_ty EA.onarray_ty
 
   let ec_assgn env lv ety e =
-      let e = ec_cast env (ty_lval lv, ety) e in
+      let e = ec_array_cast env (ty_lval lv, ety) e in
       (* FIXME: assignments created by this file come after toec_cast, so their
         truncations are added here. Remove once they are created in Rocq. *)
       let e = match ty_lval lv with

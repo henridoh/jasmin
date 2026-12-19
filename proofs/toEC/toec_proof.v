@@ -64,33 +64,6 @@ Context
 #[local] Existing Instance nosubword.
 #[local] Existing Instance indirect_c.
 
-Lemma exec_sopn_BaseOp {sm : SemMode} op vs :
-  let d := instr_desc op in
-  exec_sopn (Oasm (BaseOp op)) vs =
-    Let _ := assert (id_valid d) ErrType in
-    Let t := app_sopn (map eval_ltype (id_tin d))
-               (mk_semi (id_safe d) (id_err d) (id_init d) (id_semi_total d)) vs in
-    ok (list_ltuple t).
-Proof.
-  rewrite /exec_sopn /sopn_sem /sopn_sem_ /get_instr_desc /= /semi /= /semi_to_atype_t.
-  move: (computational_eq _) (computational_eq _).
-  move: (map eval_atype _) (map eval_atype _) => lo li eo ei.
-  case: li / eo; case: lo / ei.
-  by case: id_valid.
-Qed.
-
-Lemma list_ltuple_extend ws tout (t : sem_ltuple tout) :
-  list_ltuple (extend_tuple ws t)
-  = map2 zeroext_val (map atype_of_ltype (map (extend_size ws) tout)) (list_ltuple t).
-Proof.
-  elim: tout t => // t1 tout hrec t.
-  case: tout hrec t => [ | t2 tout] hrec t.
-  + by case: t1 t => //= ws1 w; case: (ws1 <= ws)%CMP => //=; rewrite zero_extend_u.
-  case: t => x ts.
-  rewrite extend_tuple_cons !list_ltuple_cons hrec; congr cons.
-  by case: t1 x => //= ws1 w; case: (ws1 <= ws)%CMP => //=; rewrite zero_extend_u.
-Qed.
-
 Lemma strip_base_op_zeroextP : strip_base_op_zeroext_spec strip_base_op_zeroext.
 Proof.
   move=> sm o vs vs0.

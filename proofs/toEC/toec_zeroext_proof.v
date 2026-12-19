@@ -10,27 +10,10 @@ Context
   {ep : EstateParams syscall_state}
   {asmop : asmOp asm_op}.
 
-Definition zeroext_val (t : atype) (v : value) : value :=
-  match t, v with
-  | aword ws, Vword _ w => Vword (zero_extend ws w)
-  | _, _ => v
-  end.
-
 Definition strip_base_op_zeroext_spec (strip : sopn -> sopn) : Prop :=
   forall (sm : SemMode) o vs vs0,
     exec_sopn (strip o) vs = ok vs0 ->
     exec_sopn o vs = ok (map2 zeroext_val (sopn_tout o) vs0).
-
-Lemma zeroext_val_id t v :
-  type_of_val v = eval_atype t -> zeroext_val t v = v.
-Proof. case: t v => // ws [] // ? w [= <-]. by rewrite /= zero_extend_u. Qed.
-
-Lemma map2_zeroext_val_id tys vs :
-  List.map type_of_val vs = map eval_atype tys -> map2 zeroext_val tys vs = vs.
-Proof.
-  elim: tys vs => [|ty tys ih] [|v vs] //= [hv hvs].
-  by rewrite (zeroext_val_id hv) (ih _ hvs).
-Qed.
 
 End SPEC.
 
